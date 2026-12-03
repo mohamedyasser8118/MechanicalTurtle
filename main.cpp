@@ -95,6 +95,35 @@ static int run_all_tests() {
 
 // --- Live Terminal Rendering ---
 
+static void setupBigConsole(int* outRows, int* outCols) {
+    HWND hwnd = GetConsoleWindow();
+    if (hwnd != nullptr) {
+        ShowWindow(hwnd, SW_MAXIMIZE);
+    }
+
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+    int winRows = 28;
+    int winCols = 100;
+
+    if (GetConsoleScreenBufferInfo(hOut, &csbi)) {
+        winRows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+        winCols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+    }
+
+    // Reserve 9 rows for header, borders, controls, and status; 6 cols for margins/borders
+    int boardRows = winRows - 9;
+    int boardCols = winCols - 6;
+
+    if (boardRows < 10) boardRows = 10;
+    if (boardRows > 32) boardRows = 32;
+    if (boardCols < 20) boardCols = 20;
+    if (boardCols > 90) boardCols = 90;
+
+    *outRows = boardRows;
+    *outCols = boardCols;
+}
+
 static void renderBoard(const Floor& floor, const Turtle& turtle, const char* statusMsg) {
     int rows = floor.getRows();
     int cols = floor.getCols();
@@ -105,10 +134,11 @@ static void renderBoard(const Floor& floor, const Turtle& turtle, const char* st
 
     gotoxy(2, 1);
     setColor(14);
-    cout << "Pos: (" << turtle.getRow() << ", " << turtle.getCol() << ")  "
+    cout << "Board: " << rows << "x" << cols << "  "
+         << "Pos: (" << turtle.getRow() << ", " << turtle.getCol() << ")  "
          << "Dir: " << turtle.getDirectionName() << "  "
          << "Pen: " << (turtle.isPenDown() != 0 ? "DOWN" : "UP  ") << "  "
-         << "Brush: [" << turtle.getBrush() << "]        ";
+         << "Brush: [" << turtle.getBrush() << "]      ";
 
     // Top border
     gotoxy(2, 2);
@@ -117,26 +147,31 @@ static void renderBoard(const Floor& floor, const Turtle& turtle, const char* st
     for (int c = 0; c < cols; ++c) cout << '-';
     cout << '+';
 
-    // Grid rows
+    // Grid rows (batch color changes to prevent flicker)
     for (int r = 0; r < rows; ++r) {
         gotoxy(2, 3 + r);
         setColor(8);
         cout << '|';
+        int lastColor = 8;
         for (int c = 0; c < cols; ++c) {
             if (r == turtle.getRow() && c == turtle.getCol()) {
-                setColor(turtle.isPenDown() != 0 ? 10 : 12);
+                int tColor = (turtle.isPenDown() != 0) ? 10 : 12;
+                if (lastColor != tColor) {
+                    setColor(tColor);
+                    lastColor = tColor;
+                }
                 cout << turtle.getTurtleIcon();
             } else {
                 char cell = floor.getCell(r, c);
-                if (cell != ' ') {
-                    setColor(15);
-                } else {
-                    setColor(7);
+                int cColor = (cell != ' ') ? 15 : 7;
+                if (lastColor != cColor) {
+                    setColor(cColor);
+                    lastColor = cColor;
                 }
                 cout << cell;
             }
         }
-        setColor(8);
+        if (lastColor != 8) setColor(8);
         cout << '|';
     }
 
@@ -216,7 +251,11 @@ int main(int argc, char* argv[]) {
         return run_all_tests();
     }
 
-    Floor floor(40, 80);
+    int boardRows = 20;
+    int boardCols = 60;
+    setupBigConsole(&boardRows, &boardCols);
+
+    Floor floor(boardRows, boardCols);
     Turtle turtle;
     char statusMsg[96];
     snprintf(statusMsg, sizeof(statusMsg), "Press P/Space to put Pen DOWN and Arrows/WASD to draw!");
