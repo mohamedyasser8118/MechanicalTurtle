@@ -1,8 +1,8 @@
 #include "Floor.h"
 
 Floor::Floor(int rows, int cols) {
-    this->rows = (rows > 0 && rows <= MAX_ROWS) ? rows : 20;
-    this->cols = (cols > 0 && cols <= MAX_COLS) ? cols : 40;
+    this->rows = (rows > 0 && rows <= MAX_ROWS) ? rows : 40;
+    this->cols = (cols > 0 && cols <= MAX_COLS) ? cols : 80;
     clear();
 }
 

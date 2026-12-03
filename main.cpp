@@ -35,14 +35,14 @@ static void setCursorVisible(int visible) {
 
 static int run_all_tests() {
     cout << "=== 1. Floor Bounds & Drawing Tests ===" << endl;
-    Floor floor(20, 40);
-    assert(floor.getRows() == 20);
-    assert(floor.getCols() == 40);
+    Floor floor(40, 80);
+    assert(floor.getRows() == 40);
+    assert(floor.getCols() == 80);
     assert(floor.inBounds(0, 0) == 1);
-    assert(floor.inBounds(19, 39) == 1);
+    assert(floor.inBounds(39, 79) == 1);
     assert(floor.inBounds(-1, 0) == 0);
-    assert(floor.inBounds(20, 0) == 0);
-    assert(floor.inBounds(0, 40) == 0);
+    assert(floor.inBounds(40, 0) == 0);
+    assert(floor.inBounds(0, 80) == 0);
 
     floor.drawCell(2, 3, '*');
     assert(floor.getCell(2, 3) == '*');
@@ -216,7 +216,7 @@ int main(int argc, char* argv[]) {
         return run_all_tests();
     }
 
-    Floor floor(20, 40);
+    Floor floor(40, 80);
     Turtle turtle;
     char statusMsg[96];
     snprintf(statusMsg, sizeof(statusMsg), "Press P/Space to put Pen DOWN and Arrows/WASD to draw!");

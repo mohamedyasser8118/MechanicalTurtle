@@ -15,7 +15,7 @@ An interactive Windows terminal **Mechanical Turtle** graphics simulator built w
 
 ## Project Structure
 
-- `Floor.h` / `Floor.cpp` — Encapsulated 2D drawing grid (`20×40` active canvas, max `50×50`) with bounds checking
+- `Floor.h` / `Floor.cpp` — Encapsulated 2D drawing grid (`40×80` active canvas, max `100×100`) with bounds checking
 - `Turtle.h` / `Turtle.cpp` — `Turtle` class managing position, direction (`>`, `v`, `<`, `^`), pen state (`UP`/`DOWN`), brush (`*`, `#`, `@`, `+`), and safe step movement
 - `main.cpp` — Flicker-free live terminal canvas + classic command prompt + `<cassert>` unit tests (`--test`)
 - `.gitignore` — Excludes compiled binaries (`*.exe`, `*.o`, `*.out`) and `.vscode/`
