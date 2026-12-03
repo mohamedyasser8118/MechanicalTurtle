@@ -1,9 +1,4 @@
-# Compiled binaries
 *.exe
-*.out
 *.o
-*.obj
-
-# Editor / IDE
+*.out
 .vscode/
-tempCodeRunnerFile.cpp
